@@ -1,0 +1,25 @@
+name: AWS OIDC Check
+
+on:
+  push:
+    branches: [version2]   # Trust Policy erlaubt nur version2
+  workflow_dispatch:       # manuell per Knopfdruck startbar
+
+permissions:
+  id-token: write   # darf das OIDC-Token anfordern
+  contents: read    # darf den Code lesen
+
+jobs:
+  aws-login:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_OIDC_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Show identity
+        run: aws sts get-caller-identity   # zeigt, als welche Rolle wir angemeldet sind
