@@ -1,0 +1,18 @@
+name: Deploy anstoßen
+
+on:
+  push:
+    branches: [version2]        # welcher Branch ist bei dir der Hauptzweig?
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy in grocerymate-ssm starten
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TRIGGER_TOKEN }}   # Name deines neuen Secrets
+        run: |
+          # startet deploy.yml im Infrastruktur-Repo auf dessen main
+          gh workflow run deploy.yml \
+            --repo Soerenneumann1985/grocerymate-ssm \
+            --ref main
