@@ -277,7 +277,9 @@ def create_app():
 
     def inject_backend_url():
         """Get the backend URL based on the current request, works dynamically in all environments."""
-        proto = request.headers.get('X-Forwarded-Proto', request.scheme)
+        # Zuerst CloudFront-Header (echtes https), sonst wie bisher
+        proto = (request.headers.get('CloudFront-Forwarded-Proto')
+                 or request.headers.get('X-Forwarded-Proto', request.scheme))
         host = request.headers.get('X-Forwarded-Host', request.host)
         print(f"Resolved URL - Proto: {proto}, Host: {host}")
         return f"{proto}://{host}"
